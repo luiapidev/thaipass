@@ -29,6 +29,8 @@ export interface RunOptions {
   courses: readonly string[];
   goal: RunGoal;
   maxLessons: number;
+  courseConcurrency: number;
+  lessonConcurrency: number;
   pace: number;
   quiz: boolean;
   quizModel: string;
@@ -41,6 +43,8 @@ export const DEFAULT_RUN_OPTIONS: RunOptions = {
   courses: [],
   goal: "target",
   maxLessons: DEFAULT_MAX_LESSONS,
+  courseConcurrency: 6,
+  lessonConcurrency: 10,
   pace: 1,
   quiz: false,
   quizModel: DEFAULT_QUIZ_MODEL,
@@ -85,6 +89,8 @@ export const checkRun = (options: RunOptions, dryRun: boolean): RunCheck => {
     attachments: options.attachments,
     dry_run: dryRun,
     max_lessons: options.maxLessons,
+    course_concurrency: options.courseConcurrency,
+    lesson_concurrency: options.lessonConcurrency,
     pace: options.pace,
     quiz: options.quiz,
   };

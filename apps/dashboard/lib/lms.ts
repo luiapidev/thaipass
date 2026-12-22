@@ -234,6 +234,8 @@ export interface LearnRunBody {
   dry_run?: boolean;
   earn?: number;
   max_lessons?: number;
+  course_concurrency?: number;
+  lesson_concurrency?: number;
   pace?: number;
   quiz?: boolean;
   quiz_model?: string;

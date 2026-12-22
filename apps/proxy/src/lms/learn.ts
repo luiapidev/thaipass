@@ -288,6 +288,8 @@ export interface LearnOptions {
   /** EXP to earn in this run whatever the period has; overrides target. */
   readonly earn?: number;
   /** Playback speed: 1 stamps in real time, 4 gets through a video in a quarter of its length. */
+  readonly courseConcurrency?: number;
+  readonly lessonConcurrency?: number;
   readonly pace?: number;
   readonly maxLessons?: number;
   /** Marks attachment lessons read, which is what earns their EXP. On by default. */
@@ -316,6 +318,8 @@ interface Run {
   readonly cookie: string;
   readonly target: number;
   readonly earn: number | undefined;
+  readonly courseConcurrency: number;
+  readonly lessonConcurrency: number;
   readonly pace: number;
   readonly maxLessons: number;
   readonly dryRun: boolean;
@@ -1099,7 +1103,7 @@ const learnCourse = async function* learnCourse(
   const shouldStop = () => Boolean(run.signal?.aborted || limitReached(run));
   yield* runConcurrentGenerators(
     pending,
-    MAX_LESSON_CONCURRENCY,
+    run.lessonConcurrency,
     ({ kind, lesson }) =>
       withLessonRetry(
         () => learnLesson(run, code, enrollmentId ?? "", lesson, kind),
@@ -1226,7 +1230,7 @@ const learnPages = async function* learnPages(
   const shouldStop = () => Boolean(run.signal?.aborted || limitReached(run));
   yield* runConcurrentGenerators(
     toLearn(run, catalogue),
-    MAX_COURSE_CONCURRENCY,
+    run.courseConcurrency,
     (course) => learnCourse(run, course),
     shouldStop
   );
@@ -1275,6 +1279,8 @@ export const learn = async function* learn(
     maxLessons: options.maxLessons ?? DEFAULT_MAX_LESSONS,
     monthly: undefined,
     now,
+    courseConcurrency: options.courseConcurrency ?? MAX_COURSE_CONCURRENCY,
+    lessonConcurrency: options.lessonConcurrency ?? MAX_LESSON_CONCURRENCY,
     pace: options.pace ?? DEFAULT_PACE,
     paused: false,
     signal: options.signal,

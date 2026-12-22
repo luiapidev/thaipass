@@ -140,6 +140,46 @@ export const RunSettings = ({
         </div>
 
         <div className="space-y-1.5">
+          <Label htmlFor="run-course-concurrency">คอร์สพร้อมกัน</Label>
+          <Select
+            onValueChange={(next) => patch({ courseConcurrency: Number(next) })}
+            value={String(options.courseConcurrency)}
+          >
+            <SelectTrigger className="w-full" id="run-course-concurrency">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {[1, 2, 3, 5, 6, 10].map((step) => (
+                <SelectItem key={step} value={String(step)}>
+                  {step} คอร์ส
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <p className="text-muted-foreground text-xs">จำนวนคอร์สที่เรียนพร้อมกัน</p>
+        </div>
+
+        <div className="space-y-1.5">
+          <Label htmlFor="run-lesson-concurrency">บทเรียนพร้อมกัน</Label>
+          <Select
+            onValueChange={(next) => patch({ lessonConcurrency: Number(next) })}
+            value={String(options.lessonConcurrency)}
+          >
+            <SelectTrigger className="w-full" id="run-lesson-concurrency">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {[1, 2, 3, 5, 10, 15, 20].map((step) => (
+                <SelectItem key={step} value={String(step)}>
+                  {step} บท
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <p className="text-muted-foreground text-xs">จำนวนบทเรียนต่อคอร์สที่เรียนพร้อมกัน</p>
+        </div>
+
+        <div className="space-y-1.5">
           <Label htmlFor="run-lessons">{copy.lessons.label}</Label>
           <Input
             aria-describedby={cn("run-lessons-hint", errorFor("maxLessons"))}
