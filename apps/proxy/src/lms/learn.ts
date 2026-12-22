@@ -907,7 +907,8 @@ const enrol = async (run: Run, code: string): Promise<string | undefined> => {
   return enrollmentFrom(again.lessons, again.enrollmentId);
 };
 
-const MAX_LESSON_CONCURRENCY = 2;
+const MAX_COURSE_CONCURRENCY = 2;
+const MAX_LESSON_CONCURRENCY = 10;
 const MAX_LESSON_RETRIES = 2;
 const RETRY_BASE_DELAY_MS = 1000;
 const NON_RETRYABLE_STATUS = new Set([401, 403]);
@@ -1222,12 +1223,16 @@ const learnPages = async function* learnPages(
       false
     );
   }
-  for (const course of toLearn(run, catalogue)) {
-    yield* learnCourse(run, course);
-    const reason = limitReached(run);
-    if (reason) {
-      return reason;
-    }
+  const shouldStop = () => Boolean(run.signal?.aborted || limitReached(run));
+  yield* runConcurrentGenerators(
+    toLearn(run, catalogue),
+    MAX_COURSE_CONCURRENCY,
+    (course) => learnCourse(run, course),
+    shouldStop
+  );
+  const reason = limitReached(run);
+  if (reason) {
+    return reason;
   }
   return "no more lessons to learn";
 };
