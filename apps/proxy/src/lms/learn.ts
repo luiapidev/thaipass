@@ -907,7 +907,7 @@ const enrol = async (run: Run, code: string): Promise<string | undefined> => {
   return enrollmentFrom(again.lessons, again.enrollmentId);
 };
 
-const MAX_LESSON_CONCURRENCY = 10;
+const MAX_LESSON_CONCURRENCY = 2;
 const MAX_LESSON_RETRIES = 2;
 const RETRY_BASE_DELAY_MS = 1000;
 const NON_RETRYABLE_STATUS = new Set([401, 403]);
